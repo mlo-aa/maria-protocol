@@ -113,7 +113,7 @@ function Head({ state, label }: { state?: State; label?: string }) {
   return (
     <header className="tm-head">
       <span className="tm-brand">
-        <svg width="32" height="18" viewBox="0 0 270 149" aria-hidden="true" dangerouslySetInnerHTML={{ __html: MARK }} />
+        <svg width="25" height="20" viewBox="0 0 680 537" aria-hidden="true" dangerouslySetInnerHTML={{ __html: MARK }} />
         maria
       </span>
       {label && <p className="tm-state" role="status" data-state={state}>{label}</p>}

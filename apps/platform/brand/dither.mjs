@@ -20,26 +20,35 @@ const noise = (x, y) => {
 const cloud = (x, y) => noise(x / 34, y / 22) * 0.6 + noise(x / 13, y / 10) * 0.28 + noise(x / 5, y / 5) * 0.12;
 
 // El mismo trazo de maria-isotype.svg, pasado a polígono.
-const points = [];
-for (const [, cmd, args] of "M 11 50 H 34 Q 50 50 50 34 V 11 Q 50 0 61 0 H 89 Q 100 0 100 11 V 34 Q 100 50 116 50 H 134 Q 150 50 150 34 V 11 Q 150 0 161 0 H 189 Q 200 0 200 11 V 34 Q 200 50 216 50 H 239 Q 250 50 250 61 V 89 Q 250 100 239 100 H 211 Q 200 100 200 89 V 66 Q 200 50 184 50 H 166 Q 150 50 150 66 V 89 Q 150 100 139 100 H 111 Q 100 100 100 89 V 66 Q 100 50 84 50 H 66 Q 50 50 50 66 V 89 Q 50 100 39 100 H 11 Q 0 100 0 89 V 61 Q 0 50 11 50 Z".matchAll(/([MHVQZ])([^MHVQZ]*)/g)) {
-  const n = args.trim().split(/\s+/).map(Number), [px, py] = points.at(-1) ?? [0, 0];
-  if (cmd === "M") points.push(n);
-  if (cmd === "H") points.push([n[0], py]);
-  if (cmd === "V") points.push([px, n[0]]);
-  if (cmd === "Q") {
-    for (let t = 0.125; t <= 1; t += 0.125) {
-      const at = (p, c, q) => (1 - t) ** 2 * p + 2 * (1 - t) * t * c + t ** 2 * q;
-      points.push([at(px, n[0], n[2]), at(py, n[1], n[3])]);
+function polygon(path) {
+  const points = [];
+  for (const [, cmd, args] of path.matchAll(/([MCHLQZ])([^MCHLQZ]*)/g)) {
+    const n = args.trim().split(/[\s,]+/).map(Number), [px, py] = points.at(-1) ?? [0, 0];
+    if (cmd === "M" || cmd === "L") points.push(n);
+    if (cmd === "H") points.push([n[0], py]);
+    if (cmd === "Q" || cmd === "C") {
+      // Una cuadrática es una cúbica con sus dos controles a dos tercios.
+      const [ax, ay, bx, by, x, y] = cmd === "C" ? n
+        : [px + (2 / 3) * (n[0] - px), py + (2 / 3) * (n[1] - py), n[2] + (2 / 3) * (n[0] - n[2]), n[3] + (2 / 3) * (n[1] - n[3]), n[2], n[3]];
+      for (let t = 0.0625; t <= 1; t += 0.0625) {
+        const u = 1 - t;
+        const at = (p, a, b, q) => u ** 3 * p + 3 * u ** 2 * t * a + 3 * u * t ** 2 * b + t ** 3 * q;
+        points.push([at(px, ax, bx, x), at(py, ay, by, y)]);
+      }
     }
   }
+  return points;
 }
-const inside = (x, y) => points.reduce((odd, [ax, ay], i) => {
+const inside = (points) => (x, y) => points.reduce((odd, [ax, ay], i) => {
   const [bx, by] = points[(i + 1) % points.length];
   return (ay > y) !== (by > y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !odd : odd;
 }, false);
-/** En coordenadas del logo (250 x 129): el trazo y el rótulo. */
-const stroke = (x, y) => inside(x, y - 29);
-const sign = (x, y) => x >= 103 && x <= 147 && y >= 0 && y <= 15;
+const body = inside(polygon("M216 83 C171 83 140 104 119 147 L7 387 C-14 437 19 497 75 497 H117 C137 497 152 487 163 469 L205 395 C216 374 241 366 259 383 L297 420 Q320 446 343 420 L381 383 C399 366 424 374 435 395 L477 469 C488 487 503 497 523 497 H565 C621 497 654 437 633 387 L521 147 C500 104 469 83 424 83 Z"));
+const roof = inside(polygon("M274 0 H366 Q379 0 386 13 L407 49 Q414 61 400 61 H240 Q226 61 233 49 L254 13 Q261 0 274 0 Z"));
+/** En píxeles del arte: el logo mide 220 de ancho. */
+const SCALE = 220 / 640;
+const stroke = (x, y) => body(x / SCALE, y / SCALE);
+const sign = (x, y) => roof(x / SCALE, y / SCALE);
 
 function shade(x, y) {
   // Cielo, nubes y sol.
@@ -55,7 +64,7 @@ function shade(x, y) {
     if (y > edge) v = clamp(light + 0.42 * clamp(1 - (y - edge) / 34) + (noise(x / 3, (y - edge) / 2) - 0.5) * 0.14);
   }
   // El logo, centrado, con su sombra.
-  const lx = x - 55, ly = y - 198;
+  const lx = x - 70, ly = y - 155;
   if (stroke(lx, ly)) return 0.97;
   if (sign(lx, ly)) return 0.5;
   if (sign(lx - 1.5, ly) || sign(lx + 1.5, ly) || sign(lx, ly - 1.5) || sign(lx, ly + 1.5)) return 0.97;

@@ -8,7 +8,7 @@ const SITE = process.env.PUBLIC_URL ?? "https://maria-protocol.up.railway.app";
 const OG_ALT = "Maria: pay per minute on Stellar, with a live session meter";
 
 export const Brand = ({ name = "maria" }) => (
-  <a className="marca" href="/"><img src="/maria-isotype-negativo.svg" alt="" width="40" height="22" />{name}</a>
+  <a className="marca" href="/"><img src="/maria-isotype-negativo.svg" alt="" width="34" height="27" />{name}</a>
 );
 
 const LANDING_NAV = [["#how", "How it works"], ["#developers", "Developers"], ["#use-cases", "Use cases"], ["#faq", "FAQ"]];
@@ -41,7 +41,8 @@ export function Page(p: { title: string; description: string; path: string; scri
         <meta name="twitter:description" content={p.description} />
         <meta name="twitter:image" content={`${SITE}/og.png`} />
         <meta name="twitter:image:alt" content={OG_ALT} />
-        <link rel="icon" href="/maria-isotype-16.svg" type="image/svg+xml" />
+        <link rel="icon" href="/maria-isotype-16.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+        <link rel="icon" href="/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
         <link rel="stylesheet" href="/site.css" />
       </head>
       <body>

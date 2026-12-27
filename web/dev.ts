@@ -20,7 +20,7 @@ createServer((req, res) => {
   try {
     if (path === "/app.js") {
       res.writeHead(200, { "content-type": "text/javascript" }).end(file("app.js"));
-    } else if (path === "/maria-isotype-16.svg" || path === "/maria-isotype-32.svg") {
+    } else if (path === "/maria-isotype-16.svg" || path === "/maria-isotype-32.svg" || path === "/favicon-dark.svg") {
       res.writeHead(200, { "content-type": "image/svg+xml" }).end(file(path.slice(1)));
     } else if (/^\/fonts\/inter-latin-(400|500|700)-normal\.woff2$/.test(path)) {
       res.writeHead(200, { "content-type": "font/woff2" }).end(file(path.slice(1)));

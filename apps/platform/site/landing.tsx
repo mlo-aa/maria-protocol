@@ -126,7 +126,7 @@ export function Landing() {
             <div aria-label="Meter preview" role="group">
         <div className="taxi" id="taxi" data-start={START}>
           <div className="fila">
-            <span className="mono"><img src="/maria-isotype-32.svg" alt="" width="32" height="18" className="largo" /><span className="largo">maria · </span>live session · $60/hr</span>
+            <span className="mono"><img src="/maria-isotype-32.svg" alt="" width="25" height="20" className="largo" /><span className="largo">maria · </span>live session · $60/hr</span>
             <span className="bandera" data-state="running">running</span>
           </div>
           <div className="fila">
